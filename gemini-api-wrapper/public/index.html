@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Gemini Prompt Wrapper</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .hidden {
+            display: none;
+        }
+
+        #openModalBtn {
+            position: fixed;
+            top: 15px;
+            left: 10px;
+            z-index: 1050;
+            /* Above modal backdrop */
+        }
+
+        .active {
+            position: absolute;
+            top: 55%;
+            font-size: 120px;
+            animation-name: bounce;
+            animation-duration: 0.25s;
+            animation-iteration-count: infinite;
+            animation-direction: alternate-reverse;
+        }
+
+        @keyframes bounce {
+            to {
+                transform: translateY(-20px)
+            }
+        }
+    </style>
+</head>
+
+<body class="m-3 d-flex flex-column align-items-center">
+    <h1>Ask Gemini</h1>
+    <textarea id="prompt" class="form-control mb-3" rows="5" cols="50" placeholder="Type your prompt..."></textarea><br>
+    <div class="d-flex align-items-center">
+        <select id="tone" class="form-select m-3" aria-label="Default select example">
+            <option selected value="">Normal tone (default)</option>
+            <option value="respond with humour">Funny 🤡</option>
+            <option value="respond poetically">Poetic 🎭</option>
+            <option value="respond formally">Formal 🤵</option>
+        </select>
+        <button onclick="sendPrompt()" class="btn btn-primary">Generate</button>
+    </div>
+    <div id="result" style="font-style: italic;" class="card p-2 card-header">G E M I N I</div>
+    <div class="active hidden" id="loading">🥁</div>
+
+    <script>
+        async function sendPrompt() {
+            const drum = document.getElementById('loading');
+            drum.classList.remove('hidden');
+            const results = document.getElementById('result');
+            results.classList.add('hidden');
+
+            const prompt = document.getElementById('prompt').value + '' + document.getElementById('tone').value;
+            await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt })
+            })
+                .then((response) => {
+                    return response.json()
+                })
+                .then((data) => {
+                    console.log(data);
+                    results.classList.remove('hidden');
+                    results.innerText = data.content || data.error || data.message;
+                    document.getElementById('prompt').value = "";
+                    document.getElementById('tone').value = ""
+                })
+                .catch((err) => { console.error(err) })
+                .finally(() => drum.classList.add('hidden'))
+
+        }
+
+    </script>
+</body>
+
+</html>
