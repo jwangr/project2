@@ -9,21 +9,22 @@ export default class GeminiController {
     }
 
     async generateContent(req, res, next) {
-        const body = req.body.prompt;
-        console.log(body);
+        const { prompt, tone } = req.body; // destructure the body
+        const finalPrompt = tone ? `Tone: ${tone}\nPrompt: ${prompt}` : prompt;
+        console.log(finalPrompt);
 
         // Validate prompt and handle request/response
         const validator = new ValidatePrompt();
-        validator.validateLength(req);
+        validator.validateLength(prompt);
 
         const dao = new GeminiDao();
         try {
-            const response = await dao.callGeminiAPI(body)
+            const response = await dao.callGeminiAPI(finalPrompt)
             console.log(response)
             res.status(200).json({ content: response });
         }
-        catch(error) {
-                //         //TODO: Use a global error handler to handle the request
+        catch (error) {
+            //         //TODO: Use a global error handler to handle the request
             res.status(500).json({ content: "Failed to generate request" })
         }
     }

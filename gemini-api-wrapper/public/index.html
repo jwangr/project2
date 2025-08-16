@@ -25,7 +25,7 @@
             top: 55%;
             font-size: 120px;
             animation-name: bounce;
-            animation-duration: 0.25s;
+            animation-duration: 0.2s;
             animation-iteration-count: infinite;
             animation-direction: alternate-reverse;
         }
@@ -60,11 +60,13 @@
             const results = document.getElementById('result');
             results.classList.add('hidden');
 
-            const prompt = document.getElementById('prompt').value + '' + document.getElementById('tone').value;
+            const prompt = document.getElementById('prompt').value;
+            const tone = document.getElementById('tone').value;
+            const payload = { prompt, tone }
             await fetch('/api/generate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt })
+                body: JSON.stringify(payload)
             })
                 .then((response) => {
                     return response.json()
